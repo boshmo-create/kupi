@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Купи! — Список покупок</title>
+<meta name="theme-color" content="#10b981">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f3f4f6; color: #1f2937; padding-bottom: 40px;
+  }
+  header {
+    background: #10b981; color: white; padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; }
+  #status { font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; }
+  .input-box {
+    display: flex; gap: 8px; padding: 14px 16px; background: white;
+    border-bottom: 1px solid #e5e7eb; position: sticky; top: 58px; z-index: 9;
+  }
+  input[type="text"] {
+    padding: 12px 14px; border: 1.5px solid #d1d5db; border-radius: 12px;
+    font-size: 16px; outline: none; transition: border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color: #10b981; }
+  #item-name { flex: 1; min-width: 0; }
+  #item-qty { width: 85px; text-align: center; }
+  #add-btn {
+    background: #10b981; color: white; border: none; border-radius: 12px;
+    padding: 0 18px; font-size: 24px; font-weight: bold; cursor: pointer;
+  }
+  #add-btn:active { background: #059669; }
+  .section-title {
+    padding: 16px 20px 8px; font-size: 13px; font-weight: 700;
+    text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .clear-btn {
+    background: #fee2e2; color: #dc2626; border: none; padding: 5px 10px;
+    border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  ul { list-style: none; margin: 0; padding: 0 16px; }
+  li {
+    background: white; margin-bottom: 8px; padding: 14px 16px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: opacity 0.2s;
+  }
+  .left { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
+  .check {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #10b981;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .bought .check { background: #10b981; color: white; }
+  .bought .check::after { content: "✓"; font-size: 14px; font-weight: bold; }
+  .title { font-size: 17px; font-weight: 500; word-break: break-word; }
+  .bought .title { text-decoration: line-through; color: #9ca3af; }
+  .qty {
+    background: #ecfdf5; color: #059669; font-size: 13px; font-weight: 600;
+    padding: 3px 8px; border-radius: 8px; margin-left: 8px; white-space: nowrap;
+  }
+  .bought .qty { background: #f3f4f6; color: #9ca3af; }
+  .del-btn {
+    background: none; border: none; color: #9ca3af; font-size: 20px;
+    padding: 4px 8px; cursor: pointer; margin-left: 6px;
+  }
+  .empty { text-align: center; color: #9ca3af; padding: 30px 20px; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛒 Купи!</h1>
+  <span id="status">Синхронизация...</span>
+</header>
+
+<div class="input-box">
+  <input type="text" id="item-name" placeholder="Что купить?" autocomplete="off">
+  <input type="text" id="item-qty" placeholder="Кол-во">
+  <button id="add-btn" onclick="addItem()">+</button>
+</div>
+
+<div class="section-title">Нужно купить (<span id="active-count">0</span>)</div>
+<ul id="active-list"></ul>
+
+<div class="section-title" id="bought-header" style="display:none;">
+  <span>Куплено (<span id="bought-count">0</span>)</span>
+  <button class="clear-btn" onclick="clearBought()">Очистить купленное</button>
+</div>
+<ul id="bought-list"></ul>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, push, onValue, update, remove } from "https://gstatic.com";
+
+  const app = initializeApp({
+    databaseURL: "https://firebasedatabase.app"
+  });
+  const db = getDatabase(app);
+  const itemsRef = ref(db, "items");
+
+  const statusEl = document.getElementById("status");
+  const activeList = document.getElementById("active-list");
+  const boughtList = document.getElementById("bought-list");
+  const boughtHeader = document.getElementById("bought-header");
+
+  let currentData = {};
+
+  onValue(itemsRef, (snapshot) => {
+    statusEl.textContent = "Онлайн ●";
+    currentData = snapshot.val() || {};
+    render();
+  }, () => {
+    statusEl.textContent = "Нет связи";
+  });
+
+  function render() {
+    activeList.innerHTML = "";
+    boughtList.innerHTML = "";
+    let activeCount = 0;
+    let boughtCount = 0;
+
+    const entries = Object.entries(currentData).reverse();
+
+    for (const [id, item] of entries) {
+      const li = document.createElement("li");
+      if (item.bought) li.className = "bought";
+
+      const left = document.createElement("div");
+      left.className = "left";
+      left.onclick = () => toggleItem(id, !item.bought);
+
+      const check = document.createElement("div");
+      check.className = "check";
+
+      const title = document.createElement("span");
+      title.className = "title";
+      title.textContent = item.name;
+
+      left.appendChild(check);
+      left.appendChild(title);
+
+      if (item.qty) {
+        const qty = document.createElement("span");
+        qty.className = "qty";
+        qty.textContent = item.qty;
+        left.appendChild(qty);
+      }
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "del-btn";
+      delBtn.textContent = "✕";
+      delBtn.onclick = () => deleteItem(id);
+
+      li.appendChild(left);
+      li.appendChild(delBtn);
+
+      if (item.bought) {
+        boughtList.appendChild(li);
+        boughtCount++;
+      } else {
+        activeList.appendChild(li);
+        activeCount++;
+      }
+    }
+
+    document.getElementById("active-count").textContent = activeCount;
+    document.getElementById("bought-count").textContent = boughtCount;
+    boughtHeader.style.display = boughtCount > 0 ? "flex" : "none";
+
+    if (activeCount === 0 && boughtCount === 0) {
+      activeList.innerHTML = '<div class="empty">Список пуст — добавьте первый продукт!</div>';
+    }
+  }
+
+  window.addItem = () => {
+    const nameInput = document.getElementById("item-name");
+    const qtyInput = document.getElementById("item-qty");
+    const name = nameInput.value.trim();
+    const qty = qtyInput.value.trim();
+    if (!name) return;
+
+    push(itemsRef, { name, qty, bought: false, createdAt: Date.now() });
+    nameInput.value = "";
+    qtyInput.value = "";
+    nameInput.focus();
+  };
+
+  window.toggleItem = (id, bought) => {
+    update(ref(db, `items/${id}`), { bought });
+  };
+
+  window.deleteItem = (id) => {
+    remove(ref(db, `items/${id}`));
+  };
+
+  window.clearBought = () => {
+    for (const [id, item] of Object.entries(currentData)) {
+      if (item.bought) remove(ref(db, `items/${id}`));
+    }
+  };
+
+  document.getElementById("item-name").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") window.addItem();
+  });
+  document.getElementById("item-qty").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") window.addItem();
+  });
+</script>
+</body>
+</html>
