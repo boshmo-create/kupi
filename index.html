@@ -97,10 +97,12 @@
   import { initializeApp } from "https://gstatic.com";
   import { getDatabase, ref, push, onValue, update, remove } from "https://gstatic.com";
 
-  const app = initializeApp({
-      databaseURL: "https://shopping-list-611e9-default-rtdb.europe-west1.firebasedatabase.app"
-   
+    
+   const app = initializeApp({
+    databaseURL: "https://shopping-list-611e9-default-rtdb.europe-west1.firebasedatabase.app"
+
   });
+
   const db = getDatabase(app);
   const itemsRef = ref(db, "items");
 
