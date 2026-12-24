@@ -1,221 +1,230 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Купи! — Список покупок</title>
-<meta name="theme-color" content="#10b981">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f3f4f6; color: #1f2937; padding-bottom: 40px;
-  }
-  header {
-    background: #10b981; color: white; padding: 16px 20px;
-    display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-  }
-  header h1 { margin: 0; font-size: 22px; font-weight: 700; }
-  #status { font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; }
-  .input-box {
-    display: flex; gap: 8px; padding: 14px 16px; background: white;
-    border-bottom: 1px solid #e5e7eb; position: sticky; top: 58px; z-index: 9;
-  }
-  input[type="text"] {
-    padding: 12px 14px; border: 1.5px solid #d1d5db; border-radius: 12px;
-    font-size: 16px; outline: none; transition: border-color 0.2s;
-  }
-  input[type="text"]:focus { border-color: #10b981; }
-  #item-name { flex: 1; min-width: 0; }
-  #item-qty { width: 85px; text-align: center; }
-  #add-btn {
-    background: #10b981; color: white; border: none; border-radius: 12px;
-    padding: 0 18px; font-size: 24px; font-weight: bold; cursor: pointer;
-  }
-  #add-btn:active { background: #059669; }
-  .section-title {
-    padding: 16px 20px 8px; font-size: 13px; font-weight: 700;
-    text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .clear-btn {
-    background: #fee2e2; color: #dc2626; border: none; padding: 5px 10px;
-    border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-  }
-  ul { list-style: none; margin: 0; padding: 0 16px; }
-  li {
-    background: white; margin-bottom: 8px; padding: 14px 16px; border-radius: 14px;
-    display: flex; align-items: center; justify-content: space-between;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: opacity 0.2s;
-  }
-  .left { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
-  .check {
-    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #10b981;
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .bought .check { background: #10b981; color: white; }
-  .bought .check::after { content: "✓"; font-size: 14px; font-weight: bold; }
-  .title { font-size: 17px; font-weight: 500; word-break: break-word; }
-  .bought .title { text-decoration: line-through; color: #9ca3af; }
-  .qty {
-    background: #ecfdf5; color: #059669; font-size: 13px; font-weight: 600;
-    padding: 3px 8px; border-radius: 8px; margin-left: 8px; white-space: nowrap;
-  }
-  .bought .qty { background: #f3f4f6; color: #9ca3af; }
-  .del-btn {
-    background: none; border: none; color: #9ca3af; font-size: 20px;
-    padding: 4px 8px; cursor: pointer; margin-left: 6px;
-  }
-  .empty { text-align: center; color: #9ca3af; padding: 30px 20px; font-size: 15px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Купи!</title>
+  <style>
+    :root {
+      --bg: #eff6ff;
+      --dot: rgba(37, 99, 235, 0.14);
+      --card: rgba(255, 255, 255, 0.94);
+      --inp: #f8fafc;
+      --txt: #0f172a;
+      --mut: #64748b;
+      --acc: #2563eb;
+      --brd: #cbd5e1;
+      --red: #ef4444;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --dot: rgba(96, 165, 250, 0.14);
+      --card: rgba(30, 41, 59, 0.92);
+      --inp: #0f172a;
+      --txt: #f8fafc;
+      --mut: #94a3b8;
+      --acc: #3b82f6;
+      --brd: #334155;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      color: var(--txt);
+      padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(135deg, #172554, #1d4ed8);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.3);
+    }
+    .brand { font-size: 21px; font-weight: 700; }
+    .h-right { display: flex; align-items: center; gap: 10px; }
+    #status { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 99px; }
+    .t-btn { background: rgba(255,255,255,0.16); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .wrap { max-width: 580px; margin: 0 auto; padding: 14px; }
+    .box { background: var(--card); padding: 12px; border-radius: 16px; border: 1px solid var(--brd); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    .row { display: flex; gap: 8px; }
+    input, select { background: var(--inp); color: var(--txt); border: 1px solid var(--brd); border-radius: 12px; padding: 12px; font-size: 16px; outline: none; }
+    #name { flex: 1; min-width: 0; }
+    #qty { width: 72px; text-align: center; font-weight: 600; }
+    #unit { width: 78px; }
+    .add { flex: 1; background: var(--acc); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; padding: 12px; cursor: pointer; }
+    .q-title { font-size: 12px; font-weight: 700; color: var(--mut); text-transform: uppercase; margin: 14px 2px 8px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { background: var(--card); color: var(--txt); border: 1px solid var(--brd); border-radius: 99px; padding: 7px 14px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+    .sec { display: flex; align-items: center; justify-content: space-between; margin: 20px 2px 10px; font-size: 13px; font-weight: 700; color: var(--mut); text-transform: uppercase; }
+    .clr { background: var(--card); border: 1px solid var(--brd); color: var(--red); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+    ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .card { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; }
+    .chk { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--acc); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-weight: 700; cursor: pointer; }
+    .card.bought { opacity: 0.58; }
+    .card.bought .chk { background: var(--acc); }
+    .info { flex: 1; min-width: 0; font-size: 17px; font-weight: 500; word-break: break-word; cursor: pointer; }
+    .card.bought .info { text-decoration: line-through; color: var(--mut); }
+    .qbox { display: flex; align-items: center; gap: 5px; background: var(--inp); padding: 4px 6px; border-radius: 10px; border: 1px solid var(--brd); }
+    .qbtn { width: 28px; height: 28px; border: none; border-radius: 8px; background: var(--card); color: var(--acc); font-size: 18px; font-weight: 700; cursor: pointer; }
+    .qlbl { font-size: 14px; font-weight: 600; min-width: 44px; text-align: center; }
+    .del { background: transparent; border: none; color: var(--mut); font-size: 18px; padding: 4px; cursor: pointer; }
+    .empty { text-align: center; color: var(--mut); padding: 26px; font-size: 15px; }
+    #heart { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 9999; opacity: 0; transform: scale(0.2); transition: opacity 0.35s, transform 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+    #heart.show { opacity: 1; transform: scale(1); }
+    .b-heart { font-size: 200px; filter: drop-shadow(0 16px 34px rgba(239,68,68,0.6)); animation: beat 0.85s infinite; }
+    @keyframes beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.18); } 60% { transform: scale(0.96); } }
+  </style>
 </head>
-<body>
+<body class="dark">
+  <header>
+    <div class="brand">🛒 Купи!</div>
+    <div class="h-right">
+      <div id="status">Синхронизация...</div>
+      <button class="t-btn" id="theme">☀️</button>
+    </div>
+  </header>
 
-<header>
-  <h1>🛒 Купи!</h1>
-  <span id="status">Синхронизация...</span>
-</header>
+  <div id="heart"><div class="b-heart">❤️</div></div>
 
-<div class="input-box">
-  <input type="text" id="item-name" placeholder="Что купить?" autocomplete="off">
-  <input type="text" id="item-qty" placeholder="Кол-во">
-  <button id="add-btn" onclick="addItem()">+</button>
-</div>
+  <div class="wrap">
+    <div class="box">
+      <div class="row"><input type="text" id="name" placeholder="Что нужно купить?" autocomplete="off" /></div>
+      <div class="row">
+        <input type="number" id="qty" value="1" min="0.1" step="any" />
+        <select id="unit">
+          <option value="шт">шт</option><option value="кг">кг</option><option value="г">г</option><option value="л">л</option><option value="уп">уп</option>
+        </select>
+        <button class="add" id="add">+ Добавить</button>
+      </div>
+    </div>
 
-<div class="section-title">Нужно купить (<span id="active-count">0</span>)</div>
-<ul id="active-list"></ul>
+    <div class="q-title">Часто покупаем</div>
+    <div class="chips" id="chips"></div>
 
-<div class="section-title" id="bought-header" style="display:none;">
-  <span>Куплено (<span id="bought-count">0</span>)</span>
-  <button class="clear-btn" onclick="clearBought()">Очистить купленное</button>
-</div>
-<ul id="bought-list"></ul>
+    <div class="sec"><span>Нужно купить (<span id="ac">0</span>)</span></div>
+    <ul id="alist"></ul>
+    <div class="empty" id="empty">Список пуст — добавьте первый продукт</div>
 
-<script type="module">
-    
-  const base = ["https:", "", "www.gstatic.com", "firebasejs", "13.5.1"].join("/");
-  const { initializeApp } = await import(base + "/firebase-app.js");
-  const { getDatabase, ref, push, onValue, update, remove } = await import(base + "/firebase-database.js");
+    <div id="bblock" style="display:none">
+      <div class="sec"><span>Куплено (<span id="bc">0</span>)</span><button class="clr" id="clr">Очистить</button></div>
+      <ul id="blist"></ul>
+    </div>
+  </div>
 
+  <script type="module">
+    const cdn = ["https:", "", ["www", "gstatic", "com"].join("."), "firebasejs", "13.5.1"].join("/");
+   
+    const { initializeApp } = await import(cdn + "/firebase-app.js");
+    const { getDatabase, ref, push, onValue, update, remove, set } = await import(cdn + "/firebase-database.js");
 
-    
-   const app = initializeApp({
-    databaseURL: "https://shopping-list-611e9-default-rtdb.europe-west1.firebasedatabase.app"
+    const host = ["shopping-list-611e9-default-rtdb", "europe-west1", "firebasedatabase", "app"].join(".");
+    const db = getDatabase(initializeApp({ databaseURL: "https://" + host }));
+    const itemsRef = ref(db, "items");
+    const histRef = ref(db, "history");
+    const heartRef = ref(db, "heartEvent");
 
-  });
+    const $ = (id) => document.getElementById(id);
+    const defaults = ["Молоко", "Хлеб", "Яйца", "Огурцы", "Помидоры", "Сыр", "Курица", "Вода"];
+    let data = {}, hist = [], hTimer = null, lastTs = 0, firstLoad = true;
 
-  const db = getDatabase(app);
-  const itemsRef = ref(db, "items");
+    function showHeart() {
+      $("heart").classList.add("show");
+      clearTimeout(hTimer);
+      hTimer = setTimeout(() => $("heart").classList.remove("show"), 2600);
+    }
 
-  const statusEl = document.getElementById("status");
-  const activeList = document.getElementById("active-list");
-  const boughtList = document.getElementById("bought-list");
-  const boughtHeader = document.getElementById("bought-header");
+    onValue(heartRef, (s) => {
+      const v = s.val();
+      if (!v || !v.ts) return;
+      if (firstLoad) { firstLoad = false; lastTs = v.ts; return; }
+      if (v.ts !== lastTs) { lastTs = v.ts; showHeart(); }
+    });
 
-  let currentData = {};
+    if (localStorage.getItem("kupi_theme") === "light") {
+      document.body.classList.remove("dark");
+      $("theme").textContent = "🌙";
+    }
+    $("theme").onclick = () => {
+      document.body.classList.toggle("dark");
+      const d = document.body.classList.contains("dark");
+      localStorage.setItem("kupi_theme", d ? "dark" : "light");
+      $("theme").textContent = d ? "☀️" : "🌙";
+    };
 
-  onValue(itemsRef, (snapshot) => {
-    statusEl.textContent = "Онлайн ●";
-    currentData = snapshot.val() || {};
-    render();
-  }, () => {
-    statusEl.textContent = "Нет связи";
-  });
+    onValue(itemsRef, (s) => { $("status").textContent = "Онлайн •"; data = s.val() || {}; render(); }, () => { $("status").textContent = "Нет связи"; });
+    onValue(histRef, (s) => {
+      hist = Object.values(s.val() || {}).sort((a, b) => (b.t || 0) - (a.t || 0)).map(x => x.n);
+      renderChips();
+    });
 
-  function render() {
-    activeList.innerHTML = "";
-    boughtList.innerHTML = "";
-    let activeCount = 0;
-    let boughtCount = 0;
+    function addItem(cName, cQty, cUnit) {
+      const n = (cName ?? $("name").value).trim();
+      if (!n) return;
+      push(itemsRef, { name: n, qty: parseFloat(cQty ?? $("qty").value) || 1, unit: cUnit ?? $("unit").value, bought: false, t: Date.now() });
+      const k = n.toLowerCase().replace(/[.#$/[\]]/g, "_");
+      update(ref(db, "history/" + k), { n: hist.find(x => x.toLowerCase() === n.toLowerCase()) || n, t: Date.now() });
+      if (!cName) { $("name").value = ""; $("qty").value = "1"; $("unit").value = "шт"; $("name").focus(); }
+    }
 
-    const entries = Object.entries(currentData).reverse();
+    $("add").onclick = () => addItem();
+    $("name").onkeydown = (e) => { if (e.key === "Enter") addItem(); };
+    $("clr").onclick = () => Object.entries(data).forEach(([id, v]) => { if (v.bought) remove(ref(db, "items/" + id)); });
 
-    for (const [id, item] of entries) {
-      const li = document.createElement("li");
-      if (item.bought) li.className = "bought";
+    function renderChips() {
+      $("chips").innerHTML = "";
+      [...new Set([...hist, ...defaults])].slice(0, 12).forEach(w => {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.textContent = "+ " + w;
+        b.onclick = () => addItem(w, 1, "шт");
+        $("chips").appendChild(b);
+      });
+    }
 
-      const left = document.createElement("div");
-      left.className = "left";
-      left.onclick = () => toggleItem(id, !item.bought);
-
-      const check = document.createElement("div");
-      check.className = "check";
-
-      const title = document.createElement("span");
-      title.className = "title";
-      title.textContent = item.name;
-
-      left.appendChild(check);
-      left.appendChild(title);
-
-      if (item.qty) {
-        const qty = document.createElement("span");
-        qty.className = "qty";
-        qty.textContent = item.qty;
-        left.appendChild(qty);
+    function toggle(id, item) {
+      const next = !item.bought;
+      update(ref(db, "items/" + id), { bought: next });
+      if (next && Object.entries(data).filter(([k, v]) => k !== id && !v.bought).length === 0) {
+        showHeart();
+        set(heartRef, { ts: Date.now() });
       }
-
-      const delBtn = document.createElement("button");
-      delBtn.className = "del-btn";
-      delBtn.textContent = "✕";
-      delBtn.onclick = () => deleteItem(id);
-
-      li.appendChild(left);
-      li.appendChild(delBtn);
-
-      if (item.bought) {
-        boughtList.appendChild(li);
-        boughtCount++;
-      } else {
-        activeList.appendChild(li);
-        activeCount++;
-      }
     }
 
-    document.getElementById("active-count").textContent = activeCount;
-    document.getElementById("bought-count").textContent = boughtCount;
-    boughtHeader.style.display = boughtCount > 0 ? "flex" : "none";
+    function render() {
+      $("alist").innerHTML = ""; $("blist").innerHTML = "";
+      let ac = 0, bc = 0;
+      Object.entries(data).sort((a, b) => (b.t || 0) - (a.t || 0)).forEach(([id, item]) => {
+        const li = document.createElement("li");
+        li.className = "card" + (item.bought ? " bought" : "");
+        const step = (item.unit === "кг" || item.unit === "л") ? 0.5 : 1;
 
-    if (activeCount === 0 && boughtCount === 0) {
-      activeList.innerHTML = '<div class="empty">Список пуст — добавьте первый продукт!</div>';
+        li.innerHTML = `<div class="chk">${item.bought ? "✓" : ""}</div><div class="info"></div><div class="qbox"><button class="qbtn">−</button><span class="qlbl">${item.qty || 1} ${item.unit || "шт"}</span><button class="qbtn">+</button></div><button class="del">✕</button>`;
+        li.querySelector(".info").textContent = item.name;
+        li.querySelector(".chk").onclick = () => toggle(id, item);
+        li.querySelector(".info").onclick = () => toggle(id, item);
+        const [mBtn, pBtn] = li.querySelectorAll(".qbtn");
+        mBtn.onclick = () => { const q = Math.round(((Number(item.qty) || 1) - step) * 10) / 10; if (q > 0) update(ref(db, "items/" + id), { qty: q }); };
+        pBtn.onclick = () => { const q = Math.round(((Number(item.qty) || 1) + step) * 10) / 10; update(ref(db, "items/" + id), { qty: q }); };
+        li.querySelector(".del").onclick = () => remove(ref(db, "items/" + id));
+
+        if (item.bought) { $("blist").appendChild(li); bc++; } else { $("alist").appendChild(li); ac++; }
+      });
+      $("ac").textContent = ac; $("bc").textContent = bc;
+      $("empty").style.display = ac ? "none" : "block";
+      $("bblock").style.display = bc ? "block" : "none";
     }
-  }
-
-  window.addItem = () => {
-    const nameInput = document.getElementById("item-name");
-    const qtyInput = document.getElementById("item-qty");
-    const name = nameInput.value.trim();
-    const qty = qtyInput.value.trim();
-    if (!name) return;
-
-    push(itemsRef, { name, qty, bought: false, createdAt: Date.now() });
-    nameInput.value = "";
-    qtyInput.value = "";
-    nameInput.focus();
-  };
-
-  window.toggleItem = (id, bought) => {
-    update(ref(db, `items/${id}`), { bought });
-  };
-
-  window.deleteItem = (id) => {
-    remove(ref(db, `items/${id}`));
-  };
-
-  window.clearBought = () => {
-    for (const [id, item] of Object.entries(currentData)) {
-      if (item.bought) remove(ref(db, `items/${id}`));
-    }
-  };
-
-  document.getElementById("item-name").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") window.addItem();
-  });
-  document.getElementById("item-qty").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") window.addItem();
-  });
-</script>
+    renderChips();
+  </script>
 </body>
 </html>
