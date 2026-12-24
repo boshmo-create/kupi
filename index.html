@@ -175,17 +175,20 @@
     };
 
     onValue(itemsRef, (s) => { $("status").textContent = "Онлайн •"; data = s.val() || {}; render(); }, () => { $("status").textContent = "Нет связи"; });
+    
     onValue(histRef, (s) => {
-      hist = Object.values(s.val() || {}).sort((a, b) => (b.t || 0) - (a.t || 0)).map(x => x.n);
+      hist = Object.values(s.val() || {}).sort((a, b) => (b.t || 0) - (a.t || 0));
       renderChips();
     });
 
     function addItem(cName, cQty, cUnit) {
       const n = (cName ?? $("name").value).trim();
       if (!n) return;
-      push(itemsRef, { name: n, qty: parseFloat(cQty ?? $("qty").value) || 1, unit: cUnit ?? $("unit").value, bought: false, t: Date.now() });
+      const found = hist.find(x => x.n.toLowerCase() === n.toLowerCase());
+      const u = cUnit ?? (found?.u || $("unit").value);
+      push(itemsRef, { name: n, qty: parseFloat(cQty ?? $("qty").value) || 1, unit: u, bought: false, t: Date.now() });
       const k = n.toLowerCase().replace(/[.#$/[\]]/g, "_");
-      update(ref(db, "history/" + k), { n: hist.find(x => x.toLowerCase() === n.toLowerCase()) || n, t: Date.now() });
+      update(ref(db, "history/" + k), { n: found?.n || n, u: u, t: Date.now() });
       if (!cName) { $("name").value = ""; $("qty").value = "1"; $("unit").value = "шт"; $("name").focus(); }
     }
 
@@ -195,11 +198,19 @@
 
     function renderChips() {
       $("chips").innerHTML = "";
-      [...new Set([...hist, ...defaults])].slice(0, 12).forEach(w => {
+      const map = new Map();
+      hist.forEach(x => map.set(x.n.toLowerCase(), x));
+      defaults.forEach(d => {
+        if (!map.has(d.toLowerCase())) {
+          const defU = ["Огурцы", "Помидоры"].includes(d) ? "кг" : d === "Молоко" ? "л" : "шт";
+          map.set(d.toLowerCase(), { n: d, u: defU });
+        }
+      });
+      [...map.values()].slice(0, 12).forEach(item => {
         const b = document.createElement("button");
         b.className = "chip";
-        b.textContent = "+ " + w;
-        b.onclick = () => addItem(w, 1, "шт");
+        b.textContent = "+ " + item.n + (item.u && item.u !== "шт" ? ` (${item.u})` : "");
+        b.onclick = () => addItem(item.n, 1, item.u || "шт");
         $("chips").appendChild(b);
       });
     }
@@ -229,7 +240,14 @@
         mBtn.onclick = () => { const q = Math.round(((Number(item.qty) || 1) - step) * 10) / 10; if (q > 0) update(ref(db, "items/" + id), { qty: q }); };
         pBtn.onclick = () => { const q = Math.round(((Number(item.qty) || 1) + step) * 10) / 10; update(ref(db, "items/" + id), { qty: q }); };
         li.querySelector(".del").onclick = () => remove(ref(db, "items/" + id));
-
+        const units = ["шт", "кг", "г", "л", "уп"];
+        li.querySelector(".qlbl").onclick = () => {
+          const nextU = units[(units.indexOf(item.unit || "шт") + 1) % units.length];
+          update(ref(db, "items/" + id), { unit: nextU });
+          const k = item.name.toLowerCase().replace(/[.#$/[\]]/g, "_");
+          update(ref(db, "history/" + k), { n: item.name, u: nextU, t: Date.now() });
+        };
+        
         if (item.bought) { $("blist").appendChild(li); bc++; } else { $("alist").appendChild(li); ac++; }
       });
       $("ac").textContent = ac; $("bc").textContent = bc;
