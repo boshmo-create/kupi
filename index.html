@@ -10,22 +10,17 @@
   <link rel="icon" type="image/jpeg" href="icon.jpg?v=2" />
   <link rel="apple-touch-icon" href="icon.jpg?v=2" />
   
-  
-
-  
-  
-
-  <style>
+    <style>
     :root {
-      --bg: #eff6ff;
-      --dot: rgba(37, 99, 235, 0.14);
-      --card: rgba(255, 255, 255, 0.94);
-      --inp: #f8fafc;
-      --txt: #0f172a;
+      --bg: #f8f6f0;
+      --dot: rgba(22, 101, 52, 0.08);
+      --card: rgba(255, 255, 255, 0.96);
+      --inp: #f1efe8;
+      --txt: #1e293b;
       --mut: #64748b;
-      --acc: #2563eb;
-      --brd: #cbd5e1;
-      --red: #ef4444;
+      --acc: #15803d;
+      --brd: #e2e0d8;
+      --red: #dc2626;
     }
     body.dark {
       --bg: #0b1120;
@@ -34,7 +29,7 @@
       --inp: #0f172a;
       --txt: #f8fafc;
       --mut: #94a3b8;
-      --acc: #3b82f6;
+      --acc: #22c55e;
       --brd: #334155;
       --red: #f87171;
     }
@@ -43,24 +38,25 @@
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-      background-image: radial-gradient(circle at 50% 35%, rgba(37, 99, 235, 0.26) 0%, transparent 68%);
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 25%, rgba(21, 128, 61, 0.09) 0%, transparent 65%);
       background-attachment: fixed;
-
       color: var(--txt);
-      padding-bottom: 40px;
+      padding-bottom: 50px;
     }
     header {
-      background: linear-gradient(135deg, #172554, #1d4ed8);
+      background: linear-gradient(135deg, #14532d, #15803d);
       color: #fff;
-      padding: 14px 18px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.3);
+      box-shadow: 0 3px 12px rgba(20, 83, 45, 0.25);
+    }
+
     }
     .brand { font-size: 21px; font-weight: 700; }
     .h-right { display: flex; align-items: center; gap: 10px; }
@@ -98,7 +94,8 @@
     @keyframes beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.18); } 60% { transform: scale(0.96); } }
   </style>
 </head>
-<body class="dark">
+<body>
+
   <header>
     <div class="brand">🛒 Купи!</div>
     <div class="h-right">
@@ -132,6 +129,17 @@
       <div class="sec"><span>Куплено (<span id="bc">0</span>)</span><button class="clr" id="clr">Очистить</button></div>
       <ul id="blist"></ul>
     </div>
+        <div style="margin-top:22px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 14px rgba(0,0,0,0.04);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="font-size:34px;line-height:1;">🧺🐱</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;">Ничего не забыли?</div>
+          <div style="font-size:12px;color:var(--mut);">На кассе жми переход в бюджет</div>
+        </div>
+      </div>
+      <a href="https://vercel.app" style="text-decoration:none;background:var(--acc);color:#fff;font-size:13px;font-weight:700;padding:10px 14px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(21,128,61,0.3);">💰 В БАБКИ</a>
+    </div>
+
   </div>
 
   <script type="module">
@@ -236,6 +244,43 @@
       if (/порошок|капсул|кондиционер|ополаскивател|фейри|fairy|посуд|средств|чистящ|моющ|отбеливател|экономик|хлор|шампун|мыл|гель|паст|зубн|щетк|бумаг|туалетн|салфетк|полотенц|губк|тряпк|мешк|пакет|мусор|фольг|пленк|пергамент|дезодорант|крем|ватн/.test(n)) return "🧼 Бытовая химия";
       return "📦 Разное";
     }
+    function getFoodIcon(name) {
+      const n = name.toLowerCase();
+      if (/огур/.test(n)) return "🥒";
+      if (/помидор|томат/.test(n)) return "🍅";
+      if (/карто/.test(n)) return "🥔";
+      if (/лук/.test(n)) return "🧅";
+      if (/морков/.test(n)) return "🥕";
+      if (/перец.*горош|душист|черн.*перец|приправ|спец|паприк|куркум/.test(n)) return "🧂";
+      if (/перец/.test(n)) return "🫑";
+      if (/капуст|брокколи|салат|зелен|укроп|петруш/.test(n)) return "🥬";
+      if (/чеснок/.test(n)) return "🧄";
+      if (/гриб|шампиньон/.test(n)) return "🍄";
+      if (/авокадо/.test(n)) return "🥑";
+      if (/яблок/.test(n)) return "🍎";
+      if (/банан/.test(n)) return "🍌";
+      if (/апельсин|мандарин/.test(n)) return "🍊";
+      if (/лимон|лайм/.test(n)) return "🍋";
+      if (/клубник|малин|ягод/.test(n)) return "🍓";
+      if (/арбуз/.test(n)) return "🍉";
+      if (/виноград/.test(n)) return "🍇";
+      if (/куриц|курин|грудк|бедр|голен|крыл|индейк/.test(n)) return "🍗";
+      if (/фарш|говяд|свинин|мяс|стейк|шашлык|котлет/.test(n)) return "🥩";
+      if (/рыб|лосос|соломон|семг|форел|тунец|сельдь/.test(n)) return "🐟";
+      if (/колбас|сосиск|ветчин|пастром/.test(n)) return "🌭";
+      if (/молок|кефир|ряженк|сливк|йогурт/.test(n)) return "🥛";
+      if (/сыр|коттедж|творог/.test(n)) return "🧀";
+      if (/яйц|яиц/.test(n)) return "🥚";
+      if (/масл/.test(n)) return "🧈";
+      if (/хлеб|батон|багет|пит|лаваш|тест/.test(n)) return "🥖";
+      if (/печень|торт|пирог|шоколад|конфет|морожен/.test(n)) return "🍰";
+      if (/кофе|какао/.test(n)) return "☕";
+      if (/чай/.test(n)) return "🍵";
+      if (/вод|сок|кола|лимонад/.test(n)) return "🧃";
+      if (/порошок|капсул|фейри|посуд|средств|чистящ|моющ|мыл|шампун|гель/.test(n)) return "🧴";
+      if (/бумаг|туалетн|салфетк|полотенц/.test(n)) return "🧻";
+      return "🛒";
+    }
 
 
     function render() {
@@ -250,7 +295,8 @@
         const step = (item.unit === "кг" || item.unit === "л") ? 0.5 : 1;
 
         li.innerHTML = `<div class="chk">${item.bought ? "✓" : ""}</div><div class="info"></div><div class="qbox"><button class="qbtn">-</button><span class="qlbl">${item.qty || 1} ${item.unit || "шт"}</span><button class="qbtn">+</button></div><button class="del">×</button>`;
-        li.querySelector(".info").textContent = item.name;
+               li.querySelector(".info").innerHTML = `<span style="font-size:21px;margin-right:8px;vertical-align:middle;">${getFoodIcon(item.name)}</span><span>${item.name}</span>`;
+
         li.querySelector(".chk").onclick = () => toggle(id, item);
         li.querySelector(".info").onclick = () => toggle(id, item);
         const [mBtn, pBtn] = li.querySelectorAll(".qbtn");
