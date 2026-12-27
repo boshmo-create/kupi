@@ -422,3 +422,81 @@
       if (/клубник|малин|ягод/.test(n)) return "🍓";
       if (/арбуз/.test(n)) return "🍉";
       if (/виноград/.test(n)) return "🍇";
+            if (/куриц|курин|грудк|бедр|голен|крыл|индейк/.test(n)) return "🍗";
+      if (/фарш|говяд|свинин|мяс|стейк|шашлык|котлет/.test(n)) return "🥩";
+      if (/рыб|лосос|соломон|саломон|семг|форел|тунец|сельдь/.test(n)) return "🐟";
+      if (/колбас|сосиск|ветчин|пастром/.test(n)) return "🌭";
+      if (/молок|кефир|ряженк|сливк|йогурт/.test(n)) return "🥛";
+      if (/сыр|коттедж|творог/.test(n)) return "🧀";
+      if (/яйц|яиц/.test(n)) return "🥚";
+      if (/масл/.test(n)) return "🧈";
+      if (/хлеб|батон|багет|пит|лаваш|тест/.test(n)) return "🥖";
+      if (/печень|торт|пирог|шоколад|конфет|морожен/.test(n)) return "🍰";
+      if (/кофе|какао/.test(n)) return "☕";
+      if (/чай/.test(n)) return "🍵";
+      if (/вод|сок|кола|лимонад/.test(n)) return "🧃";
+      if (/порошок|капсул|фейри|посуд|средств|чистящ|моющ|мыл|шампун|гель/.test(n)) return "🧴";
+      if (/бумаг|туалетн|салфетк|полотенц/.test(n)) return "🧻";
+      return "🛒";
+    }
+
+    function render() {
+      $("alist").innerHTML = ""; $("blist").innerHTML = "";
+      let ac = 0, bc = 0;
+      const groups = {};
+      const order = ["🥬 Овощи", "🍎 Фрукты и ягоды", "🥩 Мясо, птица и рыба", "🧀 Молочка и яйца", "🧂 Приправы и бакалея", "🍞 Хлеб, тесто и сладости", "🥤 Напитки", "🧼 Бытовая химия", "📦 Разное"];
+
+      Object.entries(data).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).forEach(([id, item]) => {
+        const li = document.createElement("li");
+        li.className = "card" + (item.bought ? " bought" : "");
+        const step = (item.unit === "кг" || item.unit === "л") ? 0.5 : 1;
+
+        li.innerHTML = `<div class="chk">${item.bought ? "✓" : ""}</div><div class="info"></div><div class="qbox"><button class="qbtn">-</button><span class="qlbl">${item.qty || 1} ${item.unit || "шт"}</span><button class="qbtn">+</button></div><button class="del">×</button>`;
+        li.querySelector(".info").innerHTML = `<span style="font-size:21px;margin-right:8px;vertical-align:middle;">${getFoodIcon(item.name)}</span><span>${item.name}</span>`;
+
+        li.querySelector(".chk").onclick = () => toggle(id, item);
+        li.querySelector(".info").onclick = () => toggle(id, item);
+        const [mBtn, pBtn] = li.querySelectorAll(".qbtn");
+        mBtn.onclick = () => { const q = Math.round(((Number(item.qty) || 1) - step) * 10) / 10; if (q > 0) update(ref(db, "items/" + id), { qty: q }); };
+        pBtn.onclick = () => { const q = Math.round(((Number(item.qty) || 1) + step) * 10) / 10; update(ref(db, "items/" + id), { qty: q }); };
+        li.querySelector(".del").onclick = () => remove(ref(db, "items/" + id));
+        const units = ["шт", "кг", "г", "л", "уп"];
+        li.querySelector(".qlbl").onclick = () => {
+          const nextU = units[(units.indexOf(item.unit || "шт") + 1) % units.length];
+          update(ref(db, "items/" + id), { unit: nextU });
+          const k = item.name.toLowerCase().replace(/[.#$/]/g, "_");
+          update(ref(db, "history/" + k), { n: item.name, u: nextU, t: Date.now() });
+        };
+
+        if (item.bought) {
+          $("blist").appendChild(li);
+          bc++;
+        } else {
+          const cat = getCategory(item.name);
+          if (!groups[cat]) groups[cat] = new Array();
+          groups[cat].push(li);
+          ac++;
+        }
+      });
+
+      order.forEach(cat => {
+        if (groups[cat] && groups[cat].length > 0) {
+          const box = document.createElement("li");
+          box.className = "cat-group";
+          const cnt = groups[cat].length;
+          const word = cnt === 1 ? "товар" : (cnt < 5 ? "товара" : "товаров");
+          box.innerHTML = `<div class="cat-hdr"><span class="cat-title">${cat}</span><span class="cat-badge">${cnt} ${word}</span></div>`;
+          groups[cat].forEach(el => box.appendChild(el));
+          $("alist").appendChild(box);
+        }
+      });
+
+      $("ac").textContent = ac; $("bc").textContent = bc;
+      $("empty").style.display = ac ? "none" : "block";
+      $("bblock").style.display = bc ? "block" : "none";
+      renderChips();
+    }
+  </script>
+</body>
+</html>
+
