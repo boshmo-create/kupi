@@ -15,21 +15,26 @@
       --bg: #f8f6f0;
       --dot: rgba(22, 101, 52, 0.08);
       --card: rgba(255, 255, 255, 0.96);
-      --inp: #f1efe8;
-      --txt: #1e293b;
+       <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --inp: #f8fafc;
+      --txt: #0f172a;
       --mut: #64748b;
-      --acc: #15803d;
-      --brd: #e2e0d8;
-      --red: #dc2626;
+      --acc: #0052cc;
+      --acc-soft: #eff6ff;
+      --brd: #e2e8f0;
+      --red: #ef4444;
     }
     body.dark {
       --bg: #0b1120;
-      --dot: rgba(96, 165, 250, 0.14);
-      --card: rgba(30, 41, 59, 0.92);
+      --card: rgba(30, 41, 59, 0.94);
       --inp: #0f172a;
       --txt: #f8fafc;
       --mut: #94a3b8;
-      --acc: #22c55e;
+      --acc: #3b82f6;
+      --acc-soft: rgba(59, 130, 246, 0.16);
       --brd: #334155;
       --red: #f87171;
     }
@@ -39,13 +44,11 @@
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(circle at 50% 25%, rgba(21, 128, 61, 0.09) 0%, transparent 65%);
-      background-attachment: fixed;
       color: var(--txt);
       padding-bottom: 50px;
     }
     header {
-      background: linear-gradient(135deg, #14532d, #15803d);
+      background: linear-gradient(135deg, #003d99, #0052cc);
       color: #fff;
       padding: 14px 16px;
       display: flex;
@@ -54,33 +57,38 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 3px 12px rgba(20, 83, 45, 0.25);
+      box-shadow: 0 3px 12px rgba(0, 82, 204, 0.22);
     }
-
-    }
-    .brand { font-size: 21px; font-weight: 700; }
+    .brand { font-size: 21px; font-weight: 800; letter-spacing: 0.2px; }
     .h-right { display: flex; align-items: center; gap: 10px; }
-    #status { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 99px; }
-    .t-btn { background: rgba(255,255,255,0.16); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-    .wrap { max-width: 580px; margin: 0 auto; padding: 14px; }
-    .box { background: var(--card); padding: 12px; border-radius: 16px; border: 1px solid var(--brd); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    #status { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.18); padding: 5px 10px; border-radius: 99px; }
+    .t-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .wrap { max-width: 500px; margin: 0 auto; padding: 14px; }
+    .box { background: var(--card); padding: 12px; border-radius: 18px; border: 1px solid var(--brd); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
     .row { display: flex; gap: 8px; }
     input, select { background: var(--inp); color: var(--txt); border: 1px solid var(--brd); border-radius: 12px; padding: 12px; font-size: 16px; outline: none; }
     #name { flex: 1; min-width: 0; }
     #qty { width: 72px; text-align: center; font-weight: 600; }
     #unit { width: 78px; }
-    .add { flex: 1; background: var(--acc); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; padding: 12px; cursor: pointer; }
+    .add { flex: 1; background: var(--acc); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; padding: 12px; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 82, 204, 0.25); }
     .q-title { font-size: 12px; font-weight: 700; color: var(--mut); text-transform: uppercase; margin: 14px 2px 8px; }
     .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip { background: var(--card); color: var(--txt); border: 1px solid var(--brd); border-radius: 99px; padding: 7px 14px; font-size: 14px; white-space: nowrap; cursor: pointer; }
-    .sec { display: flex; align-items: center; justify-content: space-between; margin: 20px 2px 10px; font-size: 13px; font-weight: 700; color: var(--mut); text-transform: uppercase; }
+    .sec { display: flex; align-items: center; justify-content: space-between; margin: 18px 2px 10px; font-size: 13px; font-weight: 700; color: var(--mut); text-transform: uppercase; }
     .clr { background: var(--card); border: 1px solid var(--brd); color: var(--red); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
-    ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .card { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; }
-    .chk { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--acc); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-weight: 700; cursor: pointer; }
+    ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .cat-group { background: var(--card); border: 1px solid var(--brd); border-radius: 18px; padding: 10px 12px; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; gap: 6px; }
+    .cat-hdr { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 6px; border-bottom: 1px solid var(--brd); }
+    .cat-title { font-size: 14px; font-weight: 800; color: var(--txt); }
+    .cat-badge { font-size: 11px; font-weight: 700; color: var(--acc); background: var(--acc-soft); padding: 3px 9px; border-radius: 99px; }
+    .card { background: transparent; border-bottom: 1px solid var(--brd); padding: 8px 2px; display: flex; align-items: center; gap: 10px; }
+    .card:last-child { border-bottom: none; padding-bottom: 2px; }
+    #blist .card { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 10px 12px; }
+    .chk { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--acc); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-weight: 700; cursor: pointer; }
     .card.bought { opacity: 0.58; }
     .card.bought .chk { background: var(--acc); }
+
     .info { flex: 1; min-width: 0; font-size: 17px; font-weight: 500; word-break: break-word; cursor: pointer; }
     .card.bought .info { text-decoration: line-through; color: var(--mut); }
     .qbox { display: flex; align-items: center; gap: 5px; background: var(--inp); padding: 4px 6px; border-radius: 10px; border: 1px solid var(--brd); }
@@ -129,16 +137,17 @@
       <div class="sec"><span>Куплено (<span id="bc">0</span>)</span><button class="clr" id="clr">Очистить</button></div>
       <ul id="blist"></ul>
     </div>
-        <div style="margin-top:22px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 14px rgba(0,0,0,0.04);">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="font-size:34px;line-height:1;">🧺🐱</div>
+       <div style="margin-top:20px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 14px rgba(15,23,42,0.05);">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+        <img src="cart.png" alt="Тележка" style="width:68px;height:68px;object-fit:contain;flex-shrink:0;" />
         <div>
-          <div style="font-size:14px;font-weight:700;">Ничего не забыли?</div>
-          <div style="font-size:12px;color:var(--mut);">На кассе жми переход в бюджет</div>
+          <div style="font-size:15px;font-weight:800;color:var(--txt);">Ничего не забыли?</div>
+          <div style="font-size:12px;color:var(--mut);margin-top:2px;">На кассе — сразу в учёт расходов</div>
         </div>
       </div>
-      <a href="https://vercel.app" style="text-decoration:none;background:var(--acc);color:#fff;font-size:13px;font-weight:700;padding:10px 14px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(21,128,61,0.3);">💰 В БАБКИ</a>
+      <a href="https://vercel.app" style="text-decoration:none;background:var(--acc);color:#fff;font-size:13px;font-weight:700;padding:11px 15px;border-radius:12px;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 10px rgba(0,82,204,0.28);">💰 В БАБКИ</a>
     </div>
+
 
   </div>
 
@@ -322,13 +331,15 @@
         }
       });
 
-      order.forEach(cat => {
+           order.forEach(cat => {
         if (groups[cat] && groups[cat].length > 0) {
-          const hdr = document.createElement("li");
-          hdr.style.cssText = "list-style:none;font-size:12px;font-weight:700;opacity:0.75;padding:10px 4px 4px;letter-spacing:0.3px;";
-          hdr.textContent = cat;
-          $("alist").appendChild(hdr);
-          groups[cat].forEach(el => $("alist").appendChild(el));
+          const box = document.createElement("li");
+          box.className = "cat-group";
+          const cnt = groups[cat].length;
+          const word = cnt === 1 ? "товар" : (cnt < 5 ? "товара" : "товаров");
+          box.innerHTML = `<div class="cat-hdr"><span class="cat-title">${cat}</span><span class="cat-badge">${cnt} ${word}</span></div>`;
+          groups[cat].forEach(el => box.appendChild(el));
+          $("alist").appendChild(box);
         }
       });
 
