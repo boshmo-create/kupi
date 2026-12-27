@@ -470,7 +470,8 @@ update(ref(db, "history/" + k), { n: found?.n || n, u: u, t: Date.now() });
           update(ref(db, "items/" + id), { unit: nextU });
           const k = item.name.toLowerCase().replace(/[.#$/]/g, "_");
           update(ref(db, "history/" + k), { n: item.name, u: nextU, t: Date.now() });
-      
+      };
+
 
 
         if (item.bought) {
