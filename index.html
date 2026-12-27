@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Купи!</title>
-    <meta name="theme-color" content="#172554" />
+  <meta name="theme-color" content="#172554" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json?v=2" />
   <link rel="icon" type="image/jpeg" href="icon.jpg?v=2" />
   <link rel="apple-touch-icon" href="icon.jpg?v=2" />
   
-       <style>
+  <style>
     :root {
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -95,6 +95,33 @@
     #heart.show { opacity: 1; transform: scale(1); }
     .b-heart { font-size: 200px; filter: drop-shadow(0 16px 34px rgba(239,68,68,0.6)); animation: beat 0.85s infinite; }
     @keyframes beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.18); } 60% { transform: scale(0.96); } }
+
+    #joke-toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      text-align: center;
+      max-width: 88vw;
+      backdrop-filter: blur(6px);
+    }
+    #joke-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -108,6 +135,7 @@
   </header>
 
   <div id="heart"><div class="b-heart">❤️</div></div>
+  <div id="joke-toast"></div>
 
   <div class="wrap">
     <div class="box">
@@ -132,7 +160,7 @@
       <div class="sec"><span>Куплено (<span id="bc">0</span>)</span><button class="clr" id="clr">Очистить</button></div>
       <ul id="blist"></ul>
     </div>
-       <div style="margin-top:20px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 14px rgba(15,23,42,0.05);">
+    <div style="margin-top:20px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 14px rgba(15,23,42,0.05);">
       <div style="display:flex;align-items:center;gap:12px;min-width:0;">
         <img src="kupi.jpg" alt="Тележка" style="width:68px;height:68px;object-fit:contain;flex-shrink:0;" />
         <div>
@@ -140,10 +168,8 @@
           <div style="font-size:12px;color:var(--mut);margin-top:2px;">На кассе — сразу в учёт расходов</div>
         </div>
       </div>
-      <a href="https://babki-babki-3ns8.vercel.app/" style="text-decoration:none;background:#0052cc;;color:#fff;font-size:13px;font-weight:700;padding:11px 15px;border-radius:12px;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 10px rgba(0,82,204,0.28);">💰 В БАБКИ</a>
+      <a href="https://vercel.app" style="text-decoration:none;background:#0052cc;color:#fff;font-size:13px;font-weight:700;padding:11px 15px;border-radius:12px;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 10px rgba(0,82,204,0.28);">💰 В БАБКИ</a>
     </div>
-
-
   </div>
 
   <script type="module">
@@ -156,11 +182,133 @@
     const db = getDatabase(initializeApp({ databaseURL: "https://" + host }));
     const itemsRef = ref(db, "items");
     const histRef = ref(db, "history");
-    const heartRef = ref(db, "heartEvent");
-
     const $ = (id) => document.getElementById(id);
     const defaults = ["Молоко", "Хлеб", "Яйца", "Огурцы", "Помидоры", "Сыр", "Курица", "Вода"];
     let data = {}, hist = [], hTimer = null, lastTs = 0, firstLoad = true;
+
+    // --- ЛОГИКА ПРИКОЛОВ ---
+    let toastTimer = null;
+    let lastHadJoke = false;
+    let bigCartShown = false;
+
+    const JOKES = {
+      fish: [
+        "Борюсик это не ест! 🙅‍♂️",
+        "Одобрено только половиной семьи 😉",
+        "Лена, это чисто твоя добыча 🐟",
+        "Боря делает вид, что этого в списке нет"
+      ],
+      dog: [
+        "Главный член семьи одобряет 🐾",
+        "Святое! Без этого домой лучше не возвращаться 🐶",
+        "Она уже ждёт у двери, чувствует!"
+      ],
+      sweets: [
+        "Кто из вас двоих это пронёс в список? 👀",
+        "Диета начинается с понедельника, а сегодня можно 🍫",
+        "Это чисто для поднятия настроения!"
+      ],
+      coffee: [
+        "Топливо для Бори и Лены заправлено ☕",
+        "Без этого утро не считается"
+      ],
+      generalAdd: [
+        "Записал. Главное — не забыть купить!",
+        "Опять зашли за хлебом, а выйдем с полным пакетом?",
+        "Точно в списке было или просто захотелось? 👀",
+        "Лена одобряет этот выбор? 😉",
+        "Корзина не резиновая, но мы попробуем 🛒"
+      ],
+      bought: [
+        "Телега не едет? 🛒",
+        "Ты уверена, что это нам надо? 🤔",
+        "В корзине! Бюджет тихо вздохнул",
+        "Добыча поймана 🎯",
+        "Одним пунктом меньше, можно выдыхать",
+        "Главное — на кассе не забыть про карту Гистадрут 😉"
+      ]
+    };
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function showJoke(text) {
+      const el = $("joke-toast");
+      el.textContent = text;
+      el.classList.remove("show");
+      void el.offsetWidth;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function handleAddJoke(productName) {
+      const n = productName.toLowerCase();
+      const activeCount = Object.values(data).filter(v => !v.bought).length + 1;
+
+      if (/рыб|саломон|соломон|лосос|семг|сёмг|тунец|дорад|сельдь|селед|селёд|скумбр|кревет|форел/.test(n)) {
+        if (Math.random() < 0.8) {
+          showJoke(pickRandom(JOKES.fish));
+          lastHadJoke = true;
+        }
+        return;
+      }
+      if (/корм|собак|косточк|пеленк|пелёнк/.test(n)) {
+        if (Math.random() < 0.8) {
+          showJoke(pickRandom(JOKES.dog));
+          lastHadJoke = true;
+        }
+        return;
+      }
+      if (/шоколад|торт|конфет|морожен|печень|чипс|кола/.test(n)) {
+        if (Math.random() < 0.8) {
+          showJoke(pickRandom(JOKES.sweets));
+          lastHadJoke = true;
+        }
+        return;
+      }
+      if (/кофе|капсул|чай/.test(n)) {
+        if (Math.random() < 0.8) {
+          showJoke(pickRandom(JOKES.coffee));
+          lastHadJoke = true;
+        }
+        return;
+      }
+
+      if (activeCount > 15 && !bigCartShown) {
+        bigCartShown = true;
+        lastHadJoke = true;
+        showJoke(Math.random() < 0.5 ? "Похоже, берём тележку побольше 🛒" : "Багажник точно выдержит? 🚗");
+        return;
+      }
+
+      if (lastHadJoke) {
+        lastHadJoke = false;
+        return;
+      }
+      if (Math.random() < 0.25) {
+        showJoke(pickRandom(JOKES.generalAdd));
+        lastHadJoke = true;
+      }
+    }
+
+    function handleBoughtJoke(isAllDone) {
+      if (isAllDone) {
+        showJoke("Миссия выполнена, телега полная — можно на кассу! 🏁");
+        lastHadJoke = true;
+        return;
+      }
+      if (lastHadJoke) {
+        lastHadJoke = false;
+        return;
+      }
+      if (Math.random() < 0.3) {
+        showJoke(pickRandom(JOKES.bought));
+        lastHadJoke = true;
+      }
+    }
+    // -----------------------
 
     function showHeart() {
       $("heart").classList.add("show");
@@ -201,6 +349,7 @@
       push(itemsRef, { name: n, qty: parseFloat(cQty ?? $("qty").value) || 1, unit: u, bought: false, t: Date.now() });
       const k = n.toLowerCase().replace(/[.#$/[\]]/g, "_");
       update(ref(db, "history/" + k), { n: found?.n || n, u: u, t: Date.now() });
+      handleAddJoke(n);
       if (!cName) { $("name").value = ""; $("qty").value = "1"; $("unit").value = "шт"; $("name").focus(); }
     }
 
@@ -230,24 +379,29 @@
     function toggle(id, item) {
       const next = !item.bought;
       update(ref(db, "items/" + id), { bought: next });
-      if (next && Object.entries(data).filter(([k, v]) => k !== id && !v.bought).length === 0) {
-        showHeart();
-        set(heartRef, { ts: Date.now() });
+      if (next) {
+        const isAllDone = Object.entries(data).filter(([k, v]) => k !== id && !v.bought).length === 0;
+        handleBoughtJoke(isAllDone);
+        if (isAllDone) {
+          showHeart();
+          set(heartRef, { ts: Date.now() });
+        }
       }
     }
 
-         function getCategory(name) {
+    function getCategory(name) {
       const n = name.toLowerCase();
       if (/душист|черн.*перец|красн.*перец|перец.*горош|перец.*молот|лимонн.*кислот|желатин|разрыхлител|дрожж|сода|соль|сахар|мук|гречк|рис|макарон|спагетти|вермишел|лапш|круп|овсян|геркулес|перлов|пшен|приправ|спец|паприк|куркум|кориц|ванилин|оливков|подсолнеч|уксус|соус|кетчуп|майонез|горчиц|томатн|паст|консерв|оливк|маслин|орех|семечк|изюм|мед|мёд|варень|джем|хлопь|мюсл/.test(n)) return "🧂 Приправы и бакалея";
       if (/огур|помидор|томат|карто|лук|морков|перец|капуст|кабач|баклаж|чеснок|зелен|укроп|петруш|салат|редис|свекл|тыкв|гриб|шампиньон|брокколи|цветн|сельдер|фасол|горох|кукуруз|имбир/.test(n)) return "🥬 Овощи";
       if (/яблок|банан|апельсин|мандарин|груш|виноград|клубник|малин|арбуз|дын|лимон|лайм|авокадо|персик|нектарин|слив|киви|манго|гранат|черешн|вишн|ягод|хурм|помело|грейпфрут/.test(n)) return "🍎 Фрукты и ягоды";
-      if (/куриц|курин|грудк|бедр|голен|крыл|фарш|говяд|индейк|индюш|свинин|мяс|рыб|лосос|соломон|семг|форел|тунец|сельдь|селед|кревет|колбас|сосиск|ветчин|пастром|печен|сердеч|котлет|шашлык|стейк/.test(n)) return "🥩 Мясо, птица и рыба";
+      if (/куриц|курин|грудк|бедр|голен|крыл|фарш|говяд|индейк|индюш|свинин|мяс|рыб|лосос|соломон|саломон|семг|форел|тунец|сельдь|селед|кревет|колбас|сосиск|ветчин|пастром|печен|сердеч|котлет|шашлык|стейк/.test(n)) return "🥩 Мясо, птица и рыба";
       if (/молок|творог|коттедж|сыр|сметан|йогурт|кефир|ряженк|масл|сливк|яйц|яиц|маргарин|актимел|данон|лабан|хумус|тхин/.test(n)) return "🧀 Молочка и яйца";
       if (/хлеб|батон|пит|лаваш|булк|булоч|багет|круассан|тест|слоен|слоён|печень|вафл|пряник|сухар|тост|тортиль|пирог|торт|шоколад|конфет|халв|зефир|морожен/.test(n)) return "🍞 Хлеб, тесто и сладости";
       if (/вод|сок|чай|кофе|какао|кола|спрайт|фанта|лимонад|квас|пив|вин|напит|энергет|минерал|швепс/.test(n)) return "🥤 Напитки";
       if (/порошок|капсул|кондиционер|ополаскивател|фейри|fairy|посуд|средств|чистящ|моющ|отбеливател|экономик|хлор|шампун|мыл|гель|паст|зубн|щетк|бумаг|туалетн|салфетк|полотенц|губк|тряпк|мешк|пакет|мусор|фольг|пленк|пергамент|дезодорант|крем|ватн/.test(n)) return "🧼 Бытовая химия";
       return "📦 Разное";
     }
+
     function getFoodIcon(name) {
       const n = name.toLowerCase();
       if (/огур/.test(n)) return "🥒";
@@ -268,82 +422,3 @@
       if (/клубник|малин|ягод/.test(n)) return "🍓";
       if (/арбуз/.test(n)) return "🍉";
       if (/виноград/.test(n)) return "🍇";
-      if (/куриц|курин|грудк|бедр|голен|крыл|индейк/.test(n)) return "🍗";
-      if (/фарш|говяд|свинин|мяс|стейк|шашлык|котлет/.test(n)) return "🥩";
-      if (/рыб|лосос|соломон|семг|форел|тунец|сельдь/.test(n)) return "🐟";
-      if (/колбас|сосиск|ветчин|пастром/.test(n)) return "🌭";
-      if (/молок|кефир|ряженк|сливк|йогурт/.test(n)) return "🥛";
-      if (/сыр|коттедж|творог/.test(n)) return "🧀";
-      if (/яйц|яиц/.test(n)) return "🥚";
-      if (/масл/.test(n)) return "🧈";
-      if (/хлеб|батон|багет|пит|лаваш|тест/.test(n)) return "🥖";
-      if (/печень|торт|пирог|шоколад|конфет|морожен/.test(n)) return "🍰";
-      if (/кофе|какао/.test(n)) return "☕";
-      if (/чай/.test(n)) return "🍵";
-      if (/вод|сок|кола|лимонад/.test(n)) return "🧃";
-      if (/порошок|капсул|фейри|посуд|средств|чистящ|моющ|мыл|шампун|гель/.test(n)) return "🧴";
-      if (/бумаг|туалетн|салфетк|полотенц/.test(n)) return "🧻";
-      return "🛒";
-    }
-
-
-    function render() {
-      $("alist").innerHTML = ""; $("blist").innerHTML = "";
-      let ac = 0, bc = 0;
-      const groups = {};
-      const order = ["🥬 Овощи", "🍎 Фрукты и ягоды", "🥩 Мясо, птица и рыба", "🧀 Молочка и яйца", "🧂 Приправы и бакалея", "🍞 Хлеб, тесто и сладости", "🥤 Напитки", "🧼 Бытовая химия", "📦 Разное"];
-
-      Object.entries(data).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).forEach(([id, item]) => {
-        const li = document.createElement("li");
-        li.className = "card" + (item.bought ? " bought" : "");
-        const step = (item.unit === "кг" || item.unit === "л") ? 0.5 : 1;
-
-        li.innerHTML = `<div class="chk">${item.bought ? "✓" : ""}</div><div class="info"></div><div class="qbox"><button class="qbtn">-</button><span class="qlbl">${item.qty || 1} ${item.unit || "шт"}</span><button class="qbtn">+</button></div><button class="del">×</button>`;
-               li.querySelector(".info").innerHTML = `<span style="font-size:21px;margin-right:8px;vertical-align:middle;">${getFoodIcon(item.name)}</span><span>${item.name}</span>`;
-
-        li.querySelector(".chk").onclick = () => toggle(id, item);
-        li.querySelector(".info").onclick = () => toggle(id, item);
-        const [mBtn, pBtn] = li.querySelectorAll(".qbtn");
-        mBtn.onclick = () => { const q = Math.round(((Number(item.qty) || 1) - step) * 10) / 10; if (q > 0) update(ref(db, "items/" + id), { qty: q }); };
-        pBtn.onclick = () => { const q = Math.round(((Number(item.qty) || 1) + step) * 10) / 10; update(ref(db, "items/" + id), { qty: q }); };
-        li.querySelector(".del").onclick = () => remove(ref(db, "items/" + id));
-        const units = ["шт", "кг", "г", "л", "уп"];
-        li.querySelector(".qlbl").onclick = () => {
-          const nextU = units[(units.indexOf(item.unit || "шт") + 1) % units.length];
-          update(ref(db, "items/" + id), { unit: nextU });
-          const k = item.name.toLowerCase().replace(/[.#$/\[\]]/g, "_");
-          update(ref(db, "history/" + k), { n: item.name, u: nextU, t: Date.now() });
-        };
-
-        if (item.bought) {
-          $("blist").appendChild(li);
-          bc++;
-        } else {
-          const cat = getCategory(item.name);
-          if (!groups[cat]) groups[cat] = [];
-          groups[cat].push(li);
-          ac++;
-        }
-      });
-
-           order.forEach(cat => {
-        if (groups[cat] && groups[cat].length > 0) {
-          const box = document.createElement("li");
-          box.className = "cat-group";
-          const cnt = groups[cat].length;
-          const word = cnt === 1 ? "товар" : (cnt < 5 ? "товара" : "товаров");
-          box.innerHTML = `<div class="cat-hdr"><span class="cat-title">${cat}</span><span class="cat-badge">${cnt} ${word}</span></div>`;
-          groups[cat].forEach(el => box.appendChild(el));
-          $("alist").appendChild(box);
-        }
-      });
-
-      $("ac").textContent = ac; $("bc").textContent = bc;
-      $("empty").style.display = ac ? "none" : "block";
-      $("bblock").style.display = bc ? "block" : "none";
-      renderChips();
-    }
-
-  </script>
-</body>
-</html>
