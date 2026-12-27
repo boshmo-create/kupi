@@ -348,7 +348,8 @@
       const u = cUnit ?? (found?.u || $("unit").value);
       push(itemsRef, { name: n, qty: parseFloat(cQty ?? $("qty").value) || 1, unit: u, bought: false, t: Date.now() });
       const k = n.toLowerCase().replace(/[.#$/[\]]/g, "_");
-      update(ref(db, "history/" + k), { n: found?.n || n, u: u, t: Date.now() });
+      const k = n.toLowerCase().replace(/[.#$/]/g, "_");
+
       handleAddJoke(n);
       if (!cName) { $("name").value = ""; $("qty").value = "1"; $("unit").value = "шт"; $("name").focus(); }
     }
@@ -466,7 +467,8 @@
           update(ref(db, "items/" + id), { unit: nextU });
           const k = item.name.toLowerCase().replace(/[.#$/]/g, "_");
           update(ref(db, "history/" + k), { n: item.name, u: nextU, t: Date.now() });
-        };
+       const k = item.name.toLowerCase().replace(/[.#$/]/g, "_");
+
 
         if (item.bought) {
           $("blist").appendChild(li);
